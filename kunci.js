@@ -172,7 +172,7 @@ Object.assign(window.KUNCI, {
   "M5-PG5": { k: "C", alasan: "Keliling persegi panjang = 2 × (20 + 12) = 64 m." },
 
   "M5-PGK1": { k: "ABD", maks: 4, aturan: "tanpa_salah" },
-  "M5-PGK2": { k: "BC",  maks: 4, aturan: "tanpa_salah" },
+  "M5-PGK2": { k: "BCD",  maks: 4, aturan: "tanpa_salah" },
   "M5-PGK3": { k: "ABC", maks: 4, aturan: "tanpa_salah" },
   "M5-PGK4": { k: "ABD", maks: 4, aturan: "tanpa_salah" },
   "M5-PGK5": { k: "ABD", maks: 4, aturan: "tanpa_salah" },
