@@ -37,7 +37,7 @@ window.CONFIG = {
   ANTI_CURANG: {
     blokirSalinTempel: true,   // blok copy, paste, cut, klik kanan, seleksi teks soal, shortcut keyboard
     wajibLayarPenuh: true,     // ujian berjalan dalam mode layar penuh (fullscreen)
-    maksPelanggaran: 3         // keluar tab/jendela/layar penuh sebanyak ini -> ujian dikunci, dibuka pengawas dengan token. 0 = hanya dicatat
+    maksPelanggaran: 0         // keluar tab/jendela/layar penuh sebanyak ini -> ujian dikunci, dibuka pengawas dengan token. 0 = hanya dicatat
   },
 
   // Acak urutan soal di dalam tiap bagian (true/false)
