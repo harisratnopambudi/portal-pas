@@ -433,7 +433,7 @@ window.KODE_TIPE = (m, t) => {
     essay("M6-ES5", "<p>Perbandingan umur Ayah dan Paman adalah 7 : 5. Saat ini, umur Paman adalah 35 tahun.</p><p>a. Berapakah umur Ayah saat ini?<br>b. Berapakah selisih umur Ayah dan Paman?</p>")
   ];
 
-  /* ================= MATHEMATICS GRADE 6 — kelas bahasa (6 Almeria), terjemahan Matematika Kelas 6 ================= */
+  /* ================= MATHEMATICS GRADE 6 — terjemahan (TIDAK DIPAKAI: 6 Almeria memakai versi Indonesia) ================= */
   const gTokoEN = G("mtk6-toko-cerdas-mandiri", "Cerdas Mandiri store, new school year promo 20% off all items: school bag Rp150,000, notebooks Rp40,000, sports shoes Rp200,000, stationery Rp50,000, coloured pencils Rp60,000, eraser Rp5,000, ruler Rp10,000, watch Rp120,000");
   const gPita6EN = G("mtk6-pita-hiasan", "Class decoration: red ribbon 3.5 metres and blue ribbon 18/10 metres");
   const gBandaraEN = G("mtk6-bandara", "Airports with the most passengers in 2025: 1. Soekarno-Hatta (Jakarta) 3.5 million, 2. I Gusti Ngurah Rai (Bali) 1.4 million, 3. Juanda (Surabaya) 0.863 million, 4. Sultan Hasanuddin (Makassar) 0.603 million, 5. Kualanamu (Medan) 0.486 million passengers");
@@ -505,9 +505,7 @@ window.KODE_TIPE = (m, t) => {
       { id: "bind6", tingkat: ["6"], nama: "Bahasa Indonesia Kelas 6", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI6 },
       { id: "mtk6",  tingkat: ["6"], nama: "Matematika Kelas 6",       singkat: "Matematika",   ikon: "calc", durasi: 90, soal: soalMTK6,
         urutan: ["pg", "pgk", "bs", "isian", "essay"],
-        skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } },
-        // kelas bahasa: paket & token sama, hanya teks soal berbahasa Inggris
-        inggris: { kelas: ["6 Almeria"], ubah: { nama: "Mathematics Kelas 6", soal: soalMTK6EN } } }
+        skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } } }
     ]
   };
 })();
