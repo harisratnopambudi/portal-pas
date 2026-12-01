@@ -494,7 +494,17 @@ window.KODE_TIPE = (m, t) => {
 
   window.BANK_SOAL = {
     mapel: [
-      { id: "bind5", tingkat: ["5"], nama: "Bahasa Indonesia Kelas 5", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI5 },
+      { id: "bind5", tingkat: ["5"], nama: "Bahasa Indonesia Kelas 5", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI5,
+        // muatan terintegrasi (dari kisi-kisi): nomor soal per tujuan pembelajaran, untuk kolom TP di rekap Excel
+        muatan: [
+          { nama: "Bahasa Indonesia", singkat: "B. Indonesia", tp: [
+            { kode: "TP 1", nama: "Menganalisis dan menulis cerita pendek yang mengandung elemen intrinsik (tema, tokoh, latar, alur, amanat) dari sebuah cerita", no: [1, 2, 3, 11, 22, 26] },
+            { kode: "TP 2", nama: "Memaknai kata sifat, sinonim, dan antonim, menggunakan kiasan berupa majas dalam kalimat serta kaidah kebahasaan yang tepat dalam kalimat langsung dan kalimat tidak langsung", no: [4, 5, 8, 10, 13, 15, 19, 20, 21, 24, 29] },
+            { kode: "TP 3", nama: "Menuliskan teks nonfiksi dan fiksi sederhana berdasarkan fakta atau imajinasi menggunakan kaidah kebahasaan yang tepat", no: [23, 27] },
+            { kode: "TP 4", nama: "Memahami penggunaan imbuhan dalam bentuk kata", no: [9, 12, 18, 28] } ] },
+          { nama: "Pendidikan Pancasila", singkat: "Pend. Pancasila", tp: [
+            { kode: "TP 1", nama: "Menjelaskan penerapan gotong royong dalam kehidupan sehari-hari", no: [6, 16, 30] },
+            { kode: "TP 2", nama: "Mengidentifikasi berbagai bentuk norma dalam kehidupan masyarakat", no: [7, 14, 17, 25] } ] } ] },
       { id: "mtk5",  tingkat: ["5"], nama: "Matematika Kelas 5",       singkat: "Matematika",   ikon: "calc", durasi: 90, soal: soalMTK5,
         // urutan bagian sesuai naskah: PG, PG kompleks, Benar/Salah, Isian, Uraian
         urutan: ["pg", "pgk", "bs", "isian", "essay"],
@@ -502,7 +512,15 @@ window.KODE_TIPE = (m, t) => {
         skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } },
         // kelas bahasa: paket & token sama, hanya teks soal berbahasa Inggris
         inggris: { kelas: ["5 Cordoba"], ubah: { nama: "Mathematics Kelas 5", soal: soalMTK5EN } } },
-      { id: "bind6", tingkat: ["6"], nama: "Bahasa Indonesia Kelas 6", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI6 },
+      { id: "bind6", tingkat: ["6"], nama: "Bahasa Indonesia Kelas 6", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI6,
+        muatan: [
+          { nama: "Bahasa Indonesia", singkat: "B. Indonesia", tp: [
+            { kode: "TP 1", nama: "Menjelaskan makna kosakata, sinonim dan antonim, ide pokok dan ide pendukung dari teks laporan pengamatan", no: [1, 2, 6, 16, 17, 18, 27] },
+            { kode: "TP 2", nama: "Menganalisis informasi dalam teks eksplanasi, majas metafora dan simile", no: [3, 4, 7, 19, 26] },
+            { kode: "TP 3", nama: "Menganalisis bagian-bagian formulir dan daftar riwayat hidup, menganalisis informasi dari teks prosedur dan eksposisi, teks pidato serta surat", no: [8, 9, 11, 12, 13, 14, 20, 21, 22, 23, 24, 28, 29] } ] },
+          { nama: "Pendidikan Pancasila", singkat: "Pend. Pancasila", tp: [
+            { kode: "TP 1", nama: "Menerapkan rasa cinta tanah air sebagai penerapan sila ketiga Pancasila", no: [5, 10, 25, 30] },
+            { kode: "TP 2", nama: "Mengidentifikasi penerapan Pancasila dalam kehidupan sehari-hari", no: [15] } ] } ] },
       { id: "mtk6",  tingkat: ["6"], nama: "Matematika Kelas 6",       singkat: "Matematika",   ikon: "calc", durasi: 90, soal: soalMTK6,
         urutan: ["pg", "pgk", "bs", "isian", "essay"],
         skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } } }

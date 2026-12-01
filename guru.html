@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261130c">
+<link rel="stylesheet" href="assets/style.css?v=20261201a">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -500,13 +500,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261130c"></script>
-<script src="soal.js?v=20261130c"></script>
-<script src="kunci.js?v=20261130c"></script>
-<script src="assets/icons.js?v=20261130c"></script>
-<script src="assets/db.js?v=20261130c"></script>
-<script src="assets/penilaian.js?v=20261130c"></script>
-<script src="assets/demo.js?v=20261130c"></script>
+<script src="config.js?v=20261201a"></script>
+<script src="soal.js?v=20261201a"></script>
+<script src="kunci.js?v=20261201a"></script>
+<script src="assets/icons.js?v=20261201a"></script>
+<script src="assets/db.js?v=20261201a"></script>
+<script src="assets/penilaian.js?v=20261201a"></script>
+<script src="assets/demo.js?v=20261201a"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -524,11 +524,11 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261130c" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261201a" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261130c" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261201a" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
@@ -1374,6 +1374,25 @@
     });
   }
 
+  // Muatan terintegrasi (mis. Bahasa Indonesia + Pendidikan Pancasila) dengan skor maksimal per TP
+  const WARNA_MUATAN = ["FF1D4E89", "FF9B2C2C", "FF2E6B3A", "FF6B4E16"];
+  function muatanMapel(m) {
+    return (m.muatan || []).map((mu, i) => {
+      const tp = mu.tp.map(t => Object.assign({}, t, { maks: t.no.reduce((a, n) => a + (m.soal[n - 1] ? P.maksSoal(m.soal[n - 1]) : 0), 0) }));
+      return { nama: mu.nama, singkat: mu.singkat || mu.nama, tp, maks: tp.reduce((a, t) => a + t.maks, 0), warna: WARNA_MUATAN[i % WARNA_MUATAN.length] };
+    });
+  }
+  // skor siswa per TP dan per muatan dari hasil P.nilaiRekaman
+  function skorMuatan(m, MU, x) {
+    const skorNo = n => { const s = m.soal[n - 1]; const it = s && x.rincian.find(z => z.id === s.id); return it && !it.pending ? (it.auto + it.manual) : 0; };
+    const pendNo = n => { const s = m.soal[n - 1]; const it = s && x.rincian.find(z => z.id === s.id); return !!(it && it.pending); };
+    return MU.map(mu => {
+      const tp = mu.tp.map(t => ({ skor: r2(t.no.reduce((a, n) => a + skorNo(n), 0)), pending: t.no.some(pendNo) }));
+      const skor = r2(tp.reduce((a, t) => a + t.skor, 0));
+      return { tp, skor, nilai: mu.maks ? Math.round(skor / mu.maks * 100) : 0, pending: tp.some(t => t.pending) };
+    });
+  }
+
   // Rincian satu mapel untuk satu rombel
   function sheetRekapMapel(wb, m, rb, recs, nama) {
     const tipeAda = URUTAN_MAPEL(m).filter(t => m.soal.some(s => s.tipe === t));
@@ -1381,7 +1400,10 @@
     const maksTipe = {}; tipeAda.forEach(t => maksTipe[t] = m.soal.filter(s => s.tipe === t).reduce((a, s) => a + P.maksSoal(s), 0));
     const maks = Object.values(maksTipe).reduce((a, b) => a + b, 0);
     const nT = tipeAda.length, nS = m.soal.length;
-    const cT = 5, cTot = cT + nT, cNil = cTot + 1, cPel = cNil + 1, cS = cPel + 1, nCol = cS + nS - 1;
+    const MU = muatanMapel(m);
+    const kolMU = []; // daftar kolom muatan: {mu, jenis: "tp"|"skor"|"nilai", k}
+    MU.forEach((mu, u) => { mu.tp.forEach((t, k) => kolMU.push({ u, jenis: "tp", k })); kolMU.push({ u, jenis: "skor" }); kolMU.push({ u, jenis: "nilai" }); });
+    const cT = 5, cTot = cT + nT, cNil = cTot + 1, cPel = cNil + 1, cM = cPel + 1, cS = cM + kolMU.length, nCol = cS + nS - 1;
     const ws = sheetBaru(wb, nama, { x: 2, y: 6 });
     kopExcel(ws, "REKAP " + C.JUDUL_UJIAN.toUpperCase() + " MATA PELAJARAN " + m.nama.toUpperCase(), "Kelas " + rb.kelas + ", Tahun Ajaran " + C.TAHUN_AJARAN, nCol);
     // header 2 tingkat
@@ -1390,6 +1412,14 @@
     });
     // skor per bagian: setiap judul setinggi 2 baris, warna sesuai bagian
     tipeAda.forEach((t, i) => { ws.mergeCells(5, cT + i, 6, cT + i); gayaHeader(sel(ws, 5, cT + i, KODE_TIPE(m, t) + ". " + singkat[t] + "\n(" + maksTipe[t] + ")"), false, WARNA_TIPE[t]); });
+    // kolom muatan & TP: judul muatan di baris 5, TP / skor / nilai di baris 6
+    MU.forEach((mu, u) => {
+      const c0 = cM + kolMU.findIndex(z => z.u === u), c1 = c0 + mu.tp.length + 1;
+      ws.mergeCells(5, c0, 5, c1); gayaHeader(sel(ws, 5, c0, mu.nama), false, mu.warna);
+      mu.tp.forEach((t, k) => gayaHeader(sel(ws, 6, c0 + k, t.kode + "\n(" + t.maks + ")"), false, mu.warna));
+      gayaHeader(sel(ws, 6, c0 + mu.tp.length, "Skor\n(" + mu.maks + ")"), false, mu.warna);
+      gayaHeader(sel(ws, 6, c1, "Nilai"), true);
+    });
     // judul kelompok per bagian di atas nomor soal, berwarna sesuai bagian
     let awal = 0;
     while (awal < nS) {
@@ -1406,11 +1436,12 @@
     const lebar = { 1: 5, 2: 30, 3: 17, 4: 13 };
     tipeAda.forEach((t, i) => lebar[cT + i] = 12.5);
     lebar[cTot] = 9; lebar[cNil] = 8; lebar[cPel] = 9;
+    kolMU.forEach((z, i) => lebar[cM + i] = z.jenis === "tp" ? 7.5 : 8);
     m.soal.forEach((s, i) => lebar[cS + i] = 4.6);
     Object.keys(lebar).forEach(c => ws.getColumn(+c).width = lebar[c]);
 
     const byNo = {}; recs.forEach(r => byNo[r.absen] = r);
-    const kumpul = { tipe: tipeAda.map(() => []), total: [], nilai: [], soal: m.soal.map(() => []) };
+    const kumpul = { tipe: tipeAda.map(() => []), total: [], nilai: [], soal: m.soal.map(() => []), mu: kolMU.map(() => []) };
     let row = 7, sudah = 0;
     rb.nama.forEach((n, i) => {
       const r = byNo[i + 1], zebra = i % 2 === 1;
@@ -1434,6 +1465,18 @@
         const kurang = C.BATAS_TUNTAS > 0 && x.nilai < C.BATAS_TUNTAS;
         sel(ws, row, cNil, x.nilai, { font: { name: "Calibri", size: 11, bold: true, color: { argb: kurang ? XC.zeroT : XC.navy } }, alignment: { horizontal: "center", vertical: "middle" } });
         sel(ws, row, cPel, r.pelanggaran || 0, { alignment: { horizontal: "center", vertical: "middle" }, font: { name: "Calibri", size: 10.5, color: { argb: r.pelanggaran ? XC.zeroT : XC.muted } } });
+        if (MU.length) {
+          const sm = skorMuatan(m, MU, x);
+          kolMU.forEach((z, i) => {
+            const h = sm[z.u];
+            const v = z.jenis === "tp" ? h.tp[z.k].skor : z.jenis === "skor" ? h.skor : h.nilai;
+            const tunda = z.jenis === "tp" ? h.tp[z.k].pending : h.pending;
+            kumpul.mu[i].push(v);
+            const c = sel(ws, row, cM + i, v, { alignment: { horizontal: "center", vertical: "middle" },
+              font: { name: "Calibri", size: z.jenis === "nilai" ? 11 : 10.5, bold: z.jenis === "nilai", color: { argb: z.jenis === "nilai" ? (C.BATAS_TUNTAS > 0 && v < C.BATAS_TUNTAS ? XC.zeroT : XC.navy) : XC.text } } });
+            if (tunda) c.fill = isi(XC.partF);
+          });
+        }
         m.soal.forEach((s, k) => {
           const it = x.rincian.find(z => z.id === s.id);
           const cell = sel(ws, row, cS + k, undefined, { alignment: { horizontal: "center", vertical: "middle" } });
@@ -1451,9 +1494,10 @@
     const avg = a => a.length ? r2(a.reduce((x, y) => x + y, 0) / a.length) : "";
     const ringkas = [["Rata-rata", avg], ["Tertinggi", a => a.length ? Math.max(...a) : ""], ["Terendah", a => a.length ? Math.min(...a) : ""]];
     ringkas.forEach(([lbl, f], j) => {
-      for (let c = 1; c <= cPel; c++) sel(ws, row, c, undefined, { border: KOTAK, fill: isi(XC.ljk50), font: { name: "Calibri", size: 10.5, bold: true, color: { argb: XC.text } }, alignment: { horizontal: "center", vertical: "middle" } });
+      for (let c = 1; c < cS; c++) sel(ws, row, c, undefined, { border: KOTAK, fill: isi(XC.ljk50), font: { name: "Calibri", size: 10.5, bold: true, color: { argb: XC.text } }, alignment: { horizontal: "center", vertical: "middle" } });
       ws.mergeCells(row, 1, row, 4); sel(ws, row, 1, lbl, { alignment: { horizontal: "right", vertical: "middle" } });
       tipeAda.forEach((t, k) => sel(ws, row, cT + k, f(kumpul.tipe[k])));
+      kolMU.forEach((z, i) => sel(ws, row, cM + i, f(kumpul.mu[i])));
       sel(ws, row, cTot, f(kumpul.total)); sel(ws, row, cNil, f(kumpul.nilai));
       if (j === 0) {
         m.soal.forEach((s, k) => {
@@ -1469,6 +1513,20 @@
     ws.mergeCells(row, 1, row, 6);
     sel(ws, row, 1, "Jumlah siswa " + rb.nama.length + ", mengerjakan " + sudah + ", belum " + (rb.nama.length - sudah) + ". Warna isi skor soal: hijau = penuh, kuning = sebagian, merah = 0, ? = belum dinilai.",
       { font: { name: "Calibri", size: 9.5, italic: true, color: { argb: XC.muted } } });
+    // keterangan tujuan pembelajaran per muatan
+    if (MU.length) {
+      row += 2;
+      ws.mergeCells(row, 1, row, Math.min(nCol, cS - 1));
+      sel(ws, row, 1, "Keterangan tujuan pembelajaran (TP). Nilai muatan = skor muatan dibagi skor maksimal muatan x 100. Sel kuning = masih ada jawaban yang belum dinilai guru.",
+        { font: { name: "Calibri", size: 10, bold: true, color: { argb: XC.text } } });
+      MU.forEach(mu => mu.tp.forEach(t => {
+        row++;
+        ws.mergeCells(row, 2, row, Math.min(nCol, cS + 14));
+        sel(ws, row, 1, "", {});
+        sel(ws, row, 2, mu.nama + ", " + t.kode + " (soal no. " + t.no.join(", ") + "; skor maks " + t.maks + "): " + t.nama,
+          { font: { name: "Calibri", size: 9.5, color: { argb: XC.text } }, alignment: { vertical: "middle", wrapText: false } });
+      }));
+    }
     tandaTangan(ws, row + 2, Math.max(cS, nCol - 11), 12, "Guru Mata Pelajaran");
     pasangLogo(ws, nCol);
     ws.pageSetup.printTitlesRow = "5:6";
@@ -1479,14 +1537,19 @@
   // Nilai akhir semua mapel untuk satu rombel
   function sheetNilaiAkhir(wb, rb, perMapel, nama) {
     const mps = B.mapel.filter(m => MAPEL_COCOK(m, rb));
-    const nCol = 2 + mps.length + 1;
+    // kolom: tiap mapel, lalu (bila ada) nilai per muatan terintegrasi di sebelahnya
+    const kol = [];
+    mps.forEach(m => { kol.push({ m }); muatanMapel(m).forEach((mu, u) => kol.push({ m, mu, u })); });
+    const nCol = 2 + kol.length + 1;
     const ws = sheetBaru(wb, nama, { x: 2, y: 5 });
     ws.pageSetup.orientation = "portrait";
     kopExcel(ws, "REKAP " + C.JUDUL_UJIAN.toUpperCase() + " SEMUA MATA PELAJARAN", "Kelas " + rb.kelas + ", Tahun Ajaran " + C.TAHUN_AJARAN, nCol);
-    ["No", "Nama Siswa"].concat(mps.map(m => m.singkat || m.nama), ["Rata-rata"]).forEach((t, i) => gayaHeader(sel(ws, 5, i + 1, t), true));
-    ws.getRow(5).height = 46;
-    ws.getColumn(1).width = 5; ws.getColumn(2).width = 32; mps.forEach((m, i) => ws.getColumn(3 + i).width = 15); ws.getColumn(nCol).width = 11;
-    const kumpul = mps.map(() => []), rataAll = [];
+    ["No", "Nama Siswa"].forEach((t, i) => gayaHeader(sel(ws, 5, i + 1, t), true));
+    kol.forEach((k, i) => gayaHeader(sel(ws, 5, 3 + i, k.mu ? k.mu.nama + "\n(bagian " + (k.m.singkat || k.m.nama) + ")" : (k.m.singkat || k.m.nama)), !k.mu, k.mu ? k.mu.warna : undefined));
+    gayaHeader(sel(ws, 5, nCol, "Rata-rata"), true);
+    ws.getRow(5).height = kol.some(k => k.mu) ? 62 : 46;
+    ws.getColumn(1).width = 5; ws.getColumn(2).width = 32; kol.forEach((k, i) => ws.getColumn(3 + i).width = k.mu ? 14 : 15); ws.getColumn(nCol).width = 11;
+    const kumpul = kol.map(() => []), rataAll = [];
     let row = 6, adaSementara = false;
     rb.nama.forEach((n, i) => {
       const dasar = { font: { name: "Calibri", size: 10.5, color: { argb: XC.text } }, border: KOTAK, alignment: { vertical: "middle", horizontal: "center" } };
@@ -1494,13 +1557,18 @@
       for (let c = 1; c <= nCol; c++) sel(ws, row, c, undefined, dasar);
       sel(ws, row, 1, i + 1); sel(ws, row, 2, n, { alignment: { horizontal: "left", vertical: "middle" } });
       const vals = [];
-      mps.forEach((m, k) => {
+      kol.forEach((kk, k) => {
+        const m = kk.m;
         const r = (perMapel[m.id] || []).find(z => z.kelas === rb.kelas && z.absen === i + 1);
         if (!r) { sel(ws, row, 3 + k, "-", { font: { name: "Calibri", size: 10.5, color: { argb: XC.muted } } }); return; }
-        const x = P.nilaiRekaman(r); vals.push(x.nilai); kumpul[k].push(x.nilai);
-        const kurang = C.BATAS_TUNTAS > 0 && x.nilai < C.BATAS_TUNTAS;
-        const c = sel(ws, row, 3 + k, x.nilai, { font: { name: "Calibri", size: 11, bold: true, color: { argb: kurang ? XC.zeroT : XC.navy } } });
-        if (x.pending) { c.fill = isi(XC.partF); adaSementara = true; }
+        const x = P.nilaiRekaman(r);
+        let v = x.nilai, tunda = x.pending;
+        if (kk.mu) { const h = skorMuatan(m, muatanMapel(m), x)[kk.u]; v = h.nilai; tunda = h.pending; }
+        else vals.push(v);
+        kumpul[k].push(v);
+        const kurang = C.BATAS_TUNTAS > 0 && v < C.BATAS_TUNTAS;
+        const c = sel(ws, row, 3 + k, v, { font: { name: "Calibri", size: 11, bold: !kk.mu, color: { argb: kurang ? XC.zeroT : kk.mu ? XC.text : XC.navy } } });
+        if (tunda) { c.fill = isi(XC.partF); adaSementara = true; }
       });
       if (vals.length) { const a = r2(vals.reduce((x, y) => x + y, 0) / vals.length); rataAll.push(a); sel(ws, row, nCol, a, { font: { name: "Calibri", size: 11, bold: true, color: { argb: XC.text } } }); }
       ws.getRow(row).height = 18; row++;
@@ -1510,13 +1578,14 @@
     [["Rata-rata kelas", avg], ["Tertinggi", a => a.length ? Math.max(...a) : ""], ["Terendah", a => a.length ? Math.min(...a) : ""]].forEach(([lbl, f]) => {
       for (let c = 1; c <= nCol; c++) sel(ws, row, c, undefined, { border: KOTAK, fill: isi(XC.ljk50), font: { name: "Calibri", size: 10.5, bold: true, color: { argb: XC.text } }, alignment: { horizontal: "center", vertical: "middle" } });
       ws.mergeCells(row, 1, row, 2); sel(ws, row, 1, lbl, { alignment: { horizontal: "right", vertical: "middle" } });
-      mps.forEach((m, k) => sel(ws, row, 3 + k, f(kumpul[k])));
+      kol.forEach((kk, k) => sel(ws, row, 3 + k, f(kumpul[k])));
       sel(ws, row, nCol, f(rataAll));
       row++;
     });
     ws.mergeCells(row, 1, row, nCol);
-    sel(ws, row, 1, "Tanda - = belum mengerjakan." + (adaSementara ? " Sel kuning = masih ada jawaban yang belum dinilai guru (nilai sementara)." : ""),
-      { font: { name: "Calibri", size: 9.5, italic: true, color: { argb: XC.muted } } });
+    sel(ws, row, 1, "Tanda - = belum mengerjakan." + (kol.some(k => k.mu) ? " Kolom berwarna = nilai per muatan dari mapel terintegrasi (tidak ikut dihitung di rata-rata)." : "") + (adaSementara ? " Sel kuning = masih ada jawaban yang belum dinilai guru (nilai sementara)." : ""),
+      { font: { name: "Calibri", size: 9.5, italic: true, color: { argb: XC.muted } }, alignment: { wrapText: true, vertical: "top" } });
+    ws.getRow(row).height = kol.some(k => k.mu) ? 30 : 16;
     tandaTangan(ws, row + 2, Math.max(2, nCol - 2), 3, "Wali Kelas");
     pasangLogo(ws, nCol);
     ws.pageSetup.printArea = "A1:" + ws.getColumn(nCol).letter + (row + 9);
