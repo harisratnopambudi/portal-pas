@@ -508,8 +508,7 @@ window.KODE_TIPE = (m, t) => {
       { id: "mtk5",  tingkat: ["5"], nama: "Matematika Kelas 5",       singkat: "Matematika",   ikon: "calc", durasi: 90, soal: soalMTK5,
         // urutan bagian sesuai naskah: PG, PG kompleks, Benar/Salah, Isian, Uraian
         urutan: ["pg", "pgk", "bs", "isian", "essay"],
-        // sesuai kunci: PG dan B/S bernilai 1 (pilihan), alasan tetap ditulis tetapi tidak diberi skor terpisah
-        skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } },
+        // PG dan B/S: pilihan benar 1 (otomatis) + alasan 0-1 (dinilai guru), seperti Bahasa Indonesia
         // kelas bahasa: paket & token sama, hanya teks soal berbahasa Inggris
         inggris: { kelas: ["5 Cordoba"], ubah: { nama: "Mathematics Kelas 5", soal: soalMTK5EN } } },
       { id: "bind6", tingkat: ["6"], nama: "Bahasa Indonesia Kelas 6", singkat: "B. Indonesia", ikon: "book", durasi: 90, soal: soalBI6,
@@ -522,8 +521,7 @@ window.KODE_TIPE = (m, t) => {
             { kode: "TP 1", nama: "Menerapkan rasa cinta tanah air sebagai penerapan sila ketiga Pancasila", no: [5, 10, 25, 30] },
             { kode: "TP 2", nama: "Mengidentifikasi penerapan Pancasila dalam kehidupan sehari-hari", no: [15] } ] } ] },
       { id: "mtk6",  tingkat: ["6"], nama: "Matematika Kelas 6",       singkat: "Matematika",   ikon: "calc", durasi: 90, soal: soalMTK6,
-        urutan: ["pg", "pgk", "bs", "isian", "essay"],
-        skor: { pg: { jawaban: 1, alasanMaks: 0 }, bs: { jawaban: 1, alasanMaks: 0 } } }
+        urutan: ["pg", "pgk", "bs", "isian", "essay"] }
     ]
   };
 })();
