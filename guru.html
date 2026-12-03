@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261203e">
+<link rel="stylesheet" href="assets/style.css?v=20261203f">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -551,13 +551,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261203e"></script>
-<script src="soal.js?v=20261203e"></script>
-<script src="kunci.js?v=20261203e"></script>
-<script src="assets/icons.js?v=20261203e"></script>
-<script src="assets/db.js?v=20261203e"></script>
-<script src="assets/penilaian.js?v=20261203e"></script>
-<script src="assets/demo.js?v=20261203e"></script>
+<script src="config.js?v=20261203f"></script>
+<script src="soal.js?v=20261203f"></script>
+<script src="kunci.js?v=20261203f"></script>
+<script src="assets/icons.js?v=20261203f"></script>
+<script src="assets/db.js?v=20261203f"></script>
+<script src="assets/penilaian.js?v=20261203f"></script>
+<script src="assets/demo.js?v=20261203f"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -575,11 +575,11 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203e" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203f" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203e" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203f" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
@@ -1996,7 +1996,11 @@
       const fs = o.fs || 10.5, lh = fs * 0.43, x0 = M + (o.indent || 0), lebar = (o.lebar || LB) - (o.indent || 0);
       doc.setFont("helvetica", o.gaya || "normal"); doc.setFontSize(fs); doc.setTextColor(...(o.warna || TEKS));
       const baris = doc.splitTextToSize(teksPDF(s), lebar);
-      baris.forEach(b => { perlu(lh + 0.5); doc.text(b, o.tengah ? M + LB / 2 : x0, y + lh * 0.82, o.tengah ? { align: "center" } : undefined); y += lh; });
+      baris.forEach(b => {
+        perlu(lh + 0.5);
+        doc.setFont("helvetica", o.gaya || "normal"); doc.setFontSize(fs); doc.setTextColor(...(o.warna || TEKS));
+        doc.text(b, o.tengah ? M + LB / 2 : x0, y + lh * 0.82, o.tengah ? { align: "center" } : undefined); y += lh;
+      });
       y += o.jarak != null ? o.jarak : 1.6;
     };
     const gambar = (src, maksW, maksH) => {
@@ -2023,7 +2027,7 @@
     halamanBaru();
     doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...NAVY);
     doc.text(teksPDF("Lembar Jawaban: " + m.nama), M, y + 4); y += 8;
-    tulis("Berisi soal dan jawaban " + nama + " beserta skor tiap soal. Kunci jawaban tidak dicantumkan.", { fs: 9, gaya: "italic", warna: ABU, jarak: 4 });
+    tulis("Berisi soal dan jawaban " + nama + " beserta skor tiap soal. Hijau = kunci jawaban, merah = pilihan siswa yang salah.", { fs: 9, gaya: "italic", warna: ABU, jarak: 4 });
     let bacaanSblm = null, noBacaan = 0, gambarSblm = {}, noSkrg = 0;
     // gambar yang sudah tampil di soal sebelumnya tidak diulang
     const gambarSoal = src => {
@@ -2057,14 +2061,20 @@
       // pilihan jawaban, tanpa tanda kunci
       if ((s.tipe === "pg" || s.tipe === "pgk") && s.opsi) {
         const dipilih = s.tipe === "pgk" ? (Array.isArray(jw.p) ? jw.p : []) : (jw.p != null ? [jw.p] : []);
+        const ki = P.kunciIndex(s), kunciArr = s.tipe === "pgk" ? (ki || []) : [ki];
         s.opsi.forEach((o, k) => {
           const teks = o && typeof o === "object" ? (o.teks || "") : inlineTeks(new DOMParser().parseFromString("<div>" + String(o) + "</div>", "text/html").body.firstChild);
-          const pilih = dipilih.includes(k);
+          const pilih = dipilih.includes(k), isK = kunciArr.includes(k);
           doc.setFontSize(10.2); doc.setFont("helvetica", pilih ? "bold" : "normal");
-          const baris = doc.splitTextToSize(teksPDF(teks), LB - 34);
+          const baris = doc.splitTextToSize(teksPDF(teks), LB - 42);
           const tg = Math.max(1, baris.length) * 4.4 + 2.4 + (o && o.gambar ? 24 : 0);
           perlu(tg + 1.2);
-          if (pilih) { doc.setFillColor(232, 237, 250); doc.setDrawColor(...NAVY); doc.setLineWidth(0.3); doc.roundedRect(M, y, LB, tg, 1.5, 1.5, "FD"); }
+          // hijau = kunci, merah = dipilih tetapi salah
+          if (pilih || isK) {
+            if (isK) { doc.setFillColor(...(pilih ? [221, 241, 228] : [255, 255, 255])); doc.setDrawColor(21, 122, 78); }
+            else { doc.setFillColor(250, 218, 223); doc.setDrawColor(180, 35, 53); }
+            doc.setLineWidth(0.35); doc.roundedRect(M, y, LB, tg, 1.5, 1.5, "FD");
+          }
           doc.setTextColor(...TEKS); doc.setFont("helvetica", "bold"); doc.text(H[k] + ".", M + 3, y + 4.6);
           doc.setFont("helvetica", pilih ? "bold" : "normal");
           baris.forEach((b, j) => doc.text(b, M + 10, y + 4.6 + j * 4.4));
@@ -2072,20 +2082,34 @@
             const g0 = GAMBAR_PDF[o.gambar], h = 22, w = h * g0.w / g0.h;
             doc.addImage(g0.data, "JPEG", M + 10, y + 1.2 + (teks ? baris.length * 4.4 : 0), w, h, o.gambar, "FAST");
           }
-          if (pilih) { doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...NAVY); doc.text(EN ? "Chosen" : "Dipilih", W - M - 3, y + 4.6, { align: "right" }); }
+          if (pilih || isK) {
+            const tag = pilih && isK ? (EN ? "Chosen - Correct" : "Dipilih - Benar") : pilih ? (EN ? "Chosen - Wrong" : "Dipilih - Salah") : (EN ? "Answer key" : "Kunci");
+            doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...(isK ? [21, 122, 78] : [180, 35, 53]));
+            doc.text(tag, W - M - 3, y + 4.6, { align: "right" });
+          }
           y += tg + 1.2;
         });
         if (!dipilih.length) tulis(EN ? "(not answered)" : "(tidak dijawab)", { fs: 9.5, gaya: "italic", warna: ABU });
         y += 1;
       }
       const kotak = (judul, isi) => {
-        tulis(judul, { fs: 9, gaya: "bold", warna: ABU, jarak: 0.6 });
+        perlu(12); tulis(judul, { fs: 9, gaya: "bold", warna: ABU, jarak: 0.6 });
         const kosong = !String(isi || "").trim();
         tulis(kosong ? (EN ? "(empty)" : "(kosong)") : isi, { fs: 10.5, gaya: kosong ? "italic" : "normal", warna: kosong ? ABU : TEKS, indent: 3, jarak: 2.2 });
       };
-      if (s.tipe === "bs") kotak(EN ? "Student's answer" : "Jawaban siswa", jw.p === 0 ? (EN ? "True" : "Benar") : jw.p === 1 ? (EN ? "False" : "Salah") : "");
-      if (s.tipe === "pg" || s.tipe === "bs") kotak(EN ? "Reason" : "Alasan siswa", jw.a);
+      const K = KUNCI[s.id] || {};
+      const kunciKotak = (judul, isi) => {
+        if (!String(isi || "").trim()) return;
+        perlu(12); tulis(judul, { fs: 9, gaya: "bold", warna: [21, 122, 78], jarak: 0.6 });
+        tulis(isi, { fs: 10, warna: [21, 90, 60], indent: 3, jarak: 2.2 });
+      };
+      const bsTeks = v => v === 0 || v === "B" ? (EN ? "True" : "Benar") : v === 1 || v === "S" ? (EN ? "False" : "Salah") : "";
+      if (s.tipe === "bs") kotak(EN ? "Student's answer" : "Jawaban siswa", bsTeks(jw.p));
+      if (s.tipe === "bs") kunciKotak(EN ? "Answer key" : "Kunci jawaban", bsTeks(K.k));
+      if (s.tipe === "pg" || s.tipe === "bs") { kotak(EN ? "Reason" : "Alasan siswa", jw.a); kunciKotak(EN ? "Reference reason" : "Acuan alasan", K.alasan); }
       if (s.tipe === "isian" || s.tipe === "essay") kotak(EN ? "Student's answer" : "Jawaban siswa", jw.t);
+      if (s.tipe === "isian") kunciKotak(EN ? "Answer key" : "Kunci jawaban", (Array.isArray(K.k) ? K.k : [K.k]).filter(Boolean).slice(0, 3).join("  /  "));
+      if (s.tipe === "essay") kunciKotak(EN ? "Answer guide" : "Pedoman jawaban", K.rubrik);
       y += 2;
     });
   }
