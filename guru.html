@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261203c">
+<link rel="stylesheet" href="assets/style.css?v=20261203d">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -551,13 +551,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261203c"></script>
-<script src="soal.js?v=20261203c"></script>
-<script src="kunci.js?v=20261203c"></script>
-<script src="assets/icons.js?v=20261203c"></script>
-<script src="assets/db.js?v=20261203c"></script>
-<script src="assets/penilaian.js?v=20261203c"></script>
-<script src="assets/demo.js?v=20261203c"></script>
+<script src="config.js?v=20261203d"></script>
+<script src="soal.js?v=20261203d"></script>
+<script src="kunci.js?v=20261203d"></script>
+<script src="assets/icons.js?v=20261203d"></script>
+<script src="assets/db.js?v=20261203d"></script>
+<script src="assets/penilaian.js?v=20261203d"></script>
+<script src="assets/demo.js?v=20261203d"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -575,11 +575,11 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203c" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203d" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203c" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203d" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
@@ -1489,13 +1489,14 @@
     }
   }
   // wali kelas dari CONFIG.WALI_KELAS (pencocokan nama rombel tidak peka huruf besar/spasi)
+  function tanggalHariIni() { return new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }); }
   function waliKelas(kelas) {
     const W = C.WALI_KELAS || {}, k = String(kelas || "").toLowerCase().replace(/\s+/g, " ").trim();
     const kunci = Object.keys(W).find(x => x.toLowerCase().replace(/\s+/g, " ").trim() === k);
     return kunci ? W[kunci] : null;
   }
   function tandaTangan(ws, baris, kolom, lebar, jabatan, orang) {
-    const tgl = C.NAMA_KOTA + ", .......................... " + new Date().getFullYear();
+    const tgl = C.NAMA_KOTA + ", " + tanggalHariIni();
     const lbl = C.LABEL_NOMOR_GURU || "NIY";
     const namaTtd = orang && orang.nama ? orang.nama : "(.......................................................)";
     const nomorTtd = orang && orang.nama ? (orang.nomor ? lbl + ". " + orang.nomor : "") : "NIP/NUPTK .......................................";
@@ -1870,7 +1871,7 @@
     if (y > 245) { doc.addPage(); y = 25; }
     doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(...TEKS);
     const kiri = M + 25, kanan = W - M - 35;
-    doc.text(C.NAMA_KOTA + ", ............................ " + new Date().getFullYear(), kanan, y, { align: "center" });
+    doc.text(C.NAMA_KOTA + ", " + tanggalHariIni(), kanan, y, { align: "center" });
     doc.text("Orang Tua/Wali", kiri, y + 6, { align: "center" });
     doc.text("Wali Kelas", kanan, y + 6, { align: "center" });
     doc.text("(.................................................)", kiri, y + 30, { align: "center" });
