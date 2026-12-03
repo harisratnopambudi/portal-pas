@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261203b">
+<link rel="stylesheet" href="assets/style.css?v=20261203c">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -551,13 +551,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261203b"></script>
-<script src="soal.js?v=20261203b"></script>
-<script src="kunci.js?v=20261203b"></script>
-<script src="assets/icons.js?v=20261203b"></script>
-<script src="assets/db.js?v=20261203b"></script>
-<script src="assets/penilaian.js?v=20261203b"></script>
-<script src="assets/demo.js?v=20261203b"></script>
+<script src="config.js?v=20261203c"></script>
+<script src="soal.js?v=20261203c"></script>
+<script src="kunci.js?v=20261203c"></script>
+<script src="assets/icons.js?v=20261203c"></script>
+<script src="assets/db.js?v=20261203c"></script>
+<script src="assets/penilaian.js?v=20261203c"></script>
+<script src="assets/demo.js?v=20261203c"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -575,11 +575,11 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203b" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203c" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203b" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203c" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
@@ -1488,9 +1488,18 @@
       }
     }
   }
-  function tandaTangan(ws, baris, kolom, lebar, jabatan) {
+  // wali kelas dari CONFIG.WALI_KELAS (pencocokan nama rombel tidak peka huruf besar/spasi)
+  function waliKelas(kelas) {
+    const W = C.WALI_KELAS || {}, k = String(kelas || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const kunci = Object.keys(W).find(x => x.toLowerCase().replace(/\s+/g, " ").trim() === k);
+    return kunci ? W[kunci] : null;
+  }
+  function tandaTangan(ws, baris, kolom, lebar, jabatan, orang) {
     const tgl = C.NAMA_KOTA + ", .......................... " + new Date().getFullYear();
-    [[tgl, false], [jabatan, false], ["", false], ["", false], ["", false], ["(.......................................................)", true], ["NIP/NUPTK .......................................", false]].forEach((x, i) => {
+    const lbl = C.LABEL_NOMOR_GURU || "NIY";
+    const namaTtd = orang && orang.nama ? orang.nama : "(.......................................................)";
+    const nomorTtd = orang && orang.nama ? (orang.nomor ? lbl + ". " + orang.nomor : "") : "NIP/NUPTK .......................................";
+    [[tgl, false], [jabatan, false], ["", false], ["", false], ["", false], [namaTtd, true], [nomorTtd, false]].forEach((x, i) => {
       ws.mergeCells(baris + i, kolom, baris + i, kolom + lebar - 1);
       sel(ws, baris + i, kolom, x[0], { font: { name: "Calibri", size: 11, bold: x[1], color: { argb: XC.text } }, alignment: { horizontal: "center" } });
     });
@@ -1708,7 +1717,7 @@
     sel(ws, row, 1, "Tanda - = belum mengerjakan." + (kol.some(k => k.mu) ? " Kolom berwarna = nilai per muatan dari mapel terintegrasi (tidak ikut dihitung di rata-rata)." : "") + (adaSementara ? " Sel kuning = masih ada jawaban yang belum dinilai guru (nilai sementara)." : ""),
       { font: { name: "Calibri", size: 9.5, italic: true, color: { argb: XC.muted } }, alignment: { wrapText: true, vertical: "top" } });
     ws.getRow(row).height = kol.some(k => k.mu) ? 30 : 16;
-    tandaTangan(ws, row + 2, Math.max(2, nCol - 2), 3, "Wali Kelas");
+    tandaTangan(ws, row + 2, Math.max(2, nCol - 2), 3, "Wali Kelas", waliKelas(rb.kelas));
     pasangLogo(ws, nCol);
     ws.pageSetup.printArea = "A1:" + ws.getColumn(nCol).letter + (row + 9);
     return ws;
@@ -1865,7 +1874,13 @@
     doc.text("Orang Tua/Wali", kiri, y + 6, { align: "center" });
     doc.text("Wali Kelas", kanan, y + 6, { align: "center" });
     doc.text("(.................................................)", kiri, y + 30, { align: "center" });
-    doc.text("(.................................................)", kanan, y + 30, { align: "center" });
+    const wk = waliKelas(rb.kelas);
+    if (wk && wk.nama) {
+      doc.setFont("helvetica", "bold"); doc.text(wk.nama, kanan, y + 30, { align: "center" });
+      const tw = doc.getTextWidth(wk.nama); doc.setLineWidth(0.25); doc.setDrawColor(...TEKS); doc.line(kanan - tw / 2, y + 31, kanan + tw / 2, y + 31);
+      doc.setFont("helvetica", "normal");
+      if (wk.nomor) doc.text((C.LABEL_NOMOR_GURU || "NIY") + ". " + wk.nomor, kanan, y + 35.5, { align: "center" });
+    } else doc.text("(.................................................)", kanan, y + 30, { align: "center" });
     // kaki
     doc.setFontSize(8); doc.setTextColor(...ABU);
     doc.text("Dicetak dari Portal Ujian PAS " + C.NAMA_SEKOLAH + " pada " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), W / 2, 289, { align: "center" });

@@ -26,6 +26,35 @@ window.CONFIG = {
   ALASAN_MIN_KARAKTER: 10,
 
   // Untuk file Excel
+  // Wali kelas per rombel: dipakai pada tanda tangan laporan PDF siswa dan Excel nilai akhir
+  WALI_KELAS: {
+    "1 Mekkah": { nama: "Afiyati Rakhmaina, S.Pd", nomor: "" },
+    "1 Madinah": { nama: "Tyasiska, S.Pd", nomor: "16699588" },
+    "1 Jeddah": { nama: "Helmy Khoerustiwa, S.Pd", nomor: "15699485" },
+    "1 Riyadh": { nama: "Nursiqoh, S.Pd", nomor: "16699562" },
+    "2 Alexandria": { nama: "Nova Apriyanti, S.Pd", nomor: "12699358" },
+    "2 Kairo": { nama: "Ginanjar Praga Sanjaya, S.Pd", nomor: "18699731" },
+    "2 Timbuktu": { nama: "Resa Rahayu, S.Pd", nomor: "" },
+    "2 Khartoum": { nama: "Shinta Andelia Afriani, S.Pd", nomor: "" },
+    "3 Ghaza": { nama: "Dendi Kurniawan, S.Pd", nomor: "14699424" },
+    "3 Baghdad": { nama: "Anggun Ria Larasati, S.Pd", nomor: "19699807" },
+    "3 Islamabad": { nama: "Elva Luthfina, S.Pd", nomor: "" },
+    "3 Dubai": { nama: "Dewi Ratna Ningsih, S.Pd", nomor: "14699483" },
+    "4 Abudhabi": { nama: "Pipit Noor Afiah Fauziah, S.Pd", nomor: "15699494" },
+    "4 Muskat": { nama: "Rahmayani Putri, S.Pd", nomor: "1100425" },
+    "4 Yaman": { nama: "Yuswendi Wahyu Putra, S.Pd", nomor: "14699425" },
+    "4 Sana'a": { nama: "Linda Gustiawati, S.Pd", nomor: "13699376" },
+    "4 Najaf": { nama: "Zada Nursania Chairunisa, S.Pd", nomor: "16699587" },
+    "5 Damaskus": { nama: "Wawan Kustiawan, S.Pd.I", nomor: "" },
+    "5 Cordoba": { nama: "Nur Ain Syarifah, S.Pd", nomor: "17699654" },
+    "5 Istanbul": { nama: "Metha Mecca Raya, S.Pd", nomor: "15699488" },
+    "5 Amman": { nama: "Gun Gun Guntara, S.Pd", nomor: "15699484" },
+    "6 Madrid": { nama: "Siti Nurhayati, S.Pd", nomor: "19699805" },
+    "6 Almeria": { nama: "N. Sri Nurpikawati, S.Pd", nomor: "13699373" },
+    "6 Granada": { nama: "Cevi Nurmaulana Irvan, M.Pd", nomor: "16699589" },
+    "6 Kuffah": { nama: "Dhea Ayunda Savitri, S.Pd", nomor: "206991022" }
+  },
+  LABEL_NOMOR_GURU: "NIY",   // label nomor induk di bawah nama wali kelas
   NAMA_KOTA: "Purwakarta",      // tempat pada kolom tanda tangan
   BATAS_TUNTAS: 0,              // nilai di bawah angka ini ditandai merah di Excel. 0 = tidak ditandai
 
