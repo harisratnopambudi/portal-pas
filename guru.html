@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261201d">
+<link rel="stylesheet" href="assets/style.css?v=20261203a">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -290,6 +290,34 @@
   body.fit select.sel-head{font-size:18px;min-width:240px}
   body.fit .g-kop-act .btn{padding-top:7px;padding-bottom:7px}
   body.fit #tabSoal,body.fit #tabSiswa{flex:1;min-height:0}
+  body.fit #tabReview:not(.hidden){flex:1;min-height:0;display:flex;flex-direction:column}
+  /* Review soal (pembahasan bersama siswa, tanpa kunci) */
+  .rv{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+  .rv-bar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+  .rv-bar .fld{min-width:260px}
+  .rv-sp{flex:1}
+  .rv-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 32px;overflow:auto;min-height:0;flex:1;--rv:1}
+  .rv-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .rv-no{font-size:calc(26px * var(--rv));font-weight:800;color:var(--navy,#1c2a6b)}
+  .rv-sec{font-size:calc(14px * var(--rv));font-weight:700;color:var(--muted)}
+  .rv-pet{font-size:calc(14px * var(--rv));color:var(--muted);font-style:italic;margin-bottom:12px}
+  .rv-text{font-size:calc(19px * var(--rv));line-height:1.6;color:#1d2a44}
+  .rv-text p{margin:0 0 10px}
+  .rv-text .bacaan{background:var(--surface-2);border-left:4px solid var(--line-2);padding:12px 16px;border-radius:8px;font-size:calc(17px * var(--rv));margin-bottom:12px}
+  .rv-text .fig-zoom img{height:calc(260px * var(--rv));max-width:100%;object-fit:contain}
+  .rv-text table{font-size:calc(16px * var(--rv))}
+  .rv-opsi{display:grid;gap:10px;margin-top:16px}
+  .rv-o{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:calc(18px * var(--rv));line-height:1.5}
+  .rv-o .k{flex:none;width:calc(34px * var(--rv));height:calc(34px * var(--rv));border-radius:50%;background:var(--surface-2);border:1.5px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .rv-o img{max-height:calc(120px * var(--rv))}
+  .rv-bs{display:flex;gap:12px;margin-top:16px}
+  .rv-bs span{border:1.5px solid var(--line);border-radius:12px;padding:10px 26px;font-size:calc(18px * var(--rv));font-weight:700}
+  .rv-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
+  .rv-strip .grp{font-size:12px;font-weight:800;color:var(--muted);margin:0 2px 0 8px}
+  .rv-strip button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--text)}
+  .rv-strip button.on{background:var(--navy,#1c2a6b);border-color:var(--navy,#1c2a6b);color:#fff}
+  #tabReview:fullscreen{background:#fff;padding:18px 24px;display:flex;flex-direction:column}
+  #tabReview:fullscreen .rv-card{border:0;padding:10px 24px}
   /* tab lain: halaman tidak bergulir, hanya tabel/daftar di dalamnya */
   body.fit #tabPantau:not(.hidden),body.fit #tabRekap:not(.hidden),body.fit #tabToken:not(.hidden),body.fit #tabData:not(.hidden){flex:1;min-height:0;display:flex;flex-direction:column}
   body.fit #pantauWrap{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -391,6 +419,8 @@
     <button class="tab" data-tab="soal"></button>
     <button class="tab" data-tab="siswa"></button>
     <button class="tab" data-tab="rekap"></button>
+    <div class="g-grp">Pembahasan</div>
+    <button class="tab" data-tab="review"></button>
     <div class="g-grp" data-admin>Persiapan</div>
     <button class="tab" data-tab="data" data-admin></button>
     <div class="g-side-foot">
@@ -493,6 +523,27 @@
       <div class="gr-strip" id="psStrip"></div>
     </div>
   </div>
+
+  <!-- REVIEW SOAL (tanpa kunci, untuk ditayangkan ke siswa) -->
+  <div id="tabReview" class="hidden">
+    <div class="rv">
+      <div class="rv-bar">
+        <div class="fld">
+          <label class="f" for="selRv">Soal</label>
+          <select class="input" id="selRv"></select>
+        </div>
+        <button class="btn" id="rvPrev" title="Soal sebelumnya (panah kiri)"></button>
+        <button class="btn" id="rvNext" title="Soal berikutnya (panah kanan)"></button>
+        <span class="badge info hidden" id="rvLang"></span>
+        <div class="rv-sp"></div>
+        <button class="btn" id="rvKecil" title="Perkecil tulisan">A&minus;</button>
+        <button class="btn" id="rvBesar" title="Perbesar tulisan">A+</button>
+        <button class="btn primary" id="rvFull"></button>
+      </div>
+      <div class="rv-card" id="rvBody"></div>
+      <div class="rv-strip" id="rvStrip"></div>
+    </div>
+  </div>
   </main>
 </section>
 
@@ -500,13 +551,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261201d"></script>
-<script src="soal.js?v=20261201d"></script>
-<script src="kunci.js?v=20261201d"></script>
-<script src="assets/icons.js?v=20261201d"></script>
-<script src="assets/db.js?v=20261201d"></script>
-<script src="assets/penilaian.js?v=20261201d"></script>
-<script src="assets/demo.js?v=20261201d"></script>
+<script src="config.js?v=20261203a"></script>
+<script src="soal.js?v=20261203a"></script>
+<script src="kunci.js?v=20261203a"></script>
+<script src="assets/icons.js?v=20261203a"></script>
+<script src="assets/db.js?v=20261203a"></script>
+<script src="assets/penilaian.js?v=20261203a"></script>
+<script src="assets/demo.js?v=20261203a"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -524,18 +575,20 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261201d" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203a" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261201d" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203a" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
   $("btnContoh").innerHTML = ico("users") + " Isi data contoh";
   $("btnSoalPrev").innerHTML = ico("left");
   $("btnSoalNext").innerHTML = ico("right");
-  const tabLbl = { rekap: ico("chart") + "Rekap nilai", siswa: ico("user") + "Nilai per siswa", soal: ico("list") + "Nilai per soal", pantau: ico("users") + "Pantauan ujian", data: ico("users") + "Data siswa", token: ico("key") + "Token ujian" };
+  $("rvPrev").innerHTML = ico("left"); $("rvNext").innerHTML = ico("right");
+  $("rvFull").innerHTML = ico("maximize") + " Layar penuh";
+  const tabLbl = { rekap: ico("chart") + "Rekap nilai", siswa: ico("user") + "Nilai per siswa", soal: ico("list") + "Nilai per soal", pantau: ico("users") + "Pantauan ujian", data: ico("users") + "Data siswa", token: ico("key") + "Token ujian", review: ico("monitor") + "Review soal" };
   document.querySelectorAll(".tab").forEach(b => { b.innerHTML = tabLbl[b.dataset.tab]; b.title = b.textContent.trim(); });
   if (DB.mode === "demo") $("btnContoh").classList.remove("hidden");
   if (DB.paksaDemo) {
@@ -682,6 +735,8 @@
     if (tab === "rekap") renderRekap();
     if (tab === "siswa") renderSiswa();
     if (tab === "soal") renderPerSoal();
+    $("tabReview").classList.toggle("hidden", tab !== "review");
+    if (tab === "review") renderReview();
     aturFit();
   }
 
@@ -1256,6 +1311,13 @@
 
   /* ---------- Keyboard & tata letak layar penuh ---------- */
   document.addEventListener("keydown", e => {
+    if (tab === "review") {
+      const el = document.activeElement;
+      if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); geserReview(1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); geserReview(-1); }
+      return;
+    }
     if (tab !== "soal" && tab !== "siswa") return;
     if ($("modalHost").innerHTML.trim()) return;
     const el = document.activeElement;
@@ -1279,6 +1341,54 @@
       if (e.key === "ArrowUp") { e.preventDefault(); geserSiswa(-1); }
     }
   });
+  /* ---------- REVIEW SOAL: tampilan bersih untuk pembahasan bersama siswa (tanpa kunci & pedoman) ---------- */
+  let rvIdx = 0, rvMapelId = null, rvSkala = 1;
+  function rvMapel() { return VARIAN_MAPEL(mapel(), $("selKelas").value); }
+  function renderReview() {
+    const m = rvMapel();
+    if (!m) { $("rvBody").innerHTML = '<div class="empty">Pilih mata pelajaran.</div>'; return; }
+    if (rvMapelId !== m.id) { rvMapelId = m.id; rvIdx = 0; }
+    const list = m.soal, EN = m.bahasa === "en";
+    rvIdx = Math.max(0, Math.min(rvIdx, list.length - 1));
+    const s = list[rvIdx], info = INFO_TIPE(m, s.tipe);
+    $("selRv").innerHTML = list.map((x, i) => '<option value="' + i + '">' + (EN ? "Question " : "Soal ") + (i + 1) + " · " + KODE_TIPE(m, x.tipe) + ". " + esc(INFO_TIPE(m, x.tipe).nama) + "</option>").join("");
+    $("selRv").value = rvIdx;
+    $("rvLang").classList.toggle("hidden", !EN);
+    $("rvLang").textContent = EN ? "Versi bahasa Inggris (" + $("selKelas").value + ")" : "";
+    $("rvPrev").disabled = rvIdx <= 0; $("rvNext").disabled = rvIdx >= list.length - 1;
+    let h = '<div class="rv-head"><span class="rv-no">' + (EN ? "Question " : "Soal ") + (rvIdx + 1) + '</span><span class="rv-sec">' +
+      KODE_TIPE(m, s.tipe) + ". " + esc(info.nama) + " · " + esc(m.nama) + "</span></div>" +
+      '<div class="rv-pet">' + esc(info.petunjuk) + "</div>" +
+      '<div class="rv-text">' + teksSoal(s) + "</div>";
+    if ((s.tipe === "pg" || s.tipe === "pgk") && s.opsi)
+      h += '<div class="rv-opsi">' + s.opsi.map((o, i) => '<div class="rv-o"><span class="k">' + H[i] + "</span><span>" + OPSI_HTML(o) + "</span></div>").join("") + "</div>";
+    if (s.tipe === "bs") h += '<div class="rv-bs"><span>' + (EN ? "True" : "Benar") + "</span><span>" + (EN ? "False" : "Salah") + "</span></div>";
+    $("rvBody").innerHTML = h;
+    $("rvBody").style.setProperty("--rv", rvSkala);
+    $("rvBody").scrollTop = 0;
+    let strip = "", tipeSblm = null;
+    list.forEach((x, i) => {
+      if (x.tipe !== tipeSblm) { strip += '<span class="grp">' + KODE_TIPE(m, x.tipe) + "</span>"; tipeSblm = x.tipe; }
+      strip += '<button type="button" data-rv="' + i + '"' + (i === rvIdx ? ' class="on"' : "") + ">" + (i + 1) + "</button>";
+    });
+    $("rvStrip").innerHTML = strip;
+    $("rvStrip").querySelectorAll("[data-rv]").forEach(b => b.onclick = () => { rvIdx = Number(b.dataset.rv); renderReview(); });
+  }
+  function geserReview(d) { rvIdx += d; renderReview(); }
+  $("selRv").onchange = () => { rvIdx = Number($("selRv").value); renderReview(); $("selRv").blur(); };
+  $("rvPrev").onclick = () => geserReview(-1);
+  $("rvNext").onclick = () => geserReview(1);
+  $("rvBesar").onclick = () => { rvSkala = Math.min(1.8, +(rvSkala + 0.15).toFixed(2)); $("rvBody").style.setProperty("--rv", rvSkala); };
+  $("rvKecil").onclick = () => { rvSkala = Math.max(0.7, +(rvSkala - 0.15).toFixed(2)); $("rvBody").style.setProperty("--rv", rvSkala); };
+  $("rvFull").onclick = () => {
+    const el = $("tabReview");
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  };
+  document.addEventListener("fullscreenchange", () => {
+    $("rvFull").innerHTML = document.fullscreenElement ? ico("x") + " Keluar layar penuh" : ico("maximize") + " Layar penuh";
+  });
+
   function aturFit() {
     const muat = window.matchMedia("(min-width: 1100px) and (min-height: 560px)").matches;
     document.body.classList.toggle("fit", muat);
