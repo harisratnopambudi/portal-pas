@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/logo-sekolah.png">
 <meta name="robots" content="noindex">
 <title>Portal Penilaian PAS — Guru</title>
-<link rel="stylesheet" href="assets/style.css?v=20261203d">
+<link rel="stylesheet" href="assets/style.css?v=20261203e">
 <style>
   .pin-wrap{max-width:380px;margin:80px auto;padding:0 20px}
   .pin-wrap .card{padding:28px}
@@ -551,13 +551,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261203d"></script>
-<script src="soal.js?v=20261203d"></script>
-<script src="kunci.js?v=20261203d"></script>
-<script src="assets/icons.js?v=20261203d"></script>
-<script src="assets/db.js?v=20261203d"></script>
-<script src="assets/penilaian.js?v=20261203d"></script>
-<script src="assets/demo.js?v=20261203d"></script>
+<script src="config.js?v=20261203e"></script>
+<script src="soal.js?v=20261203e"></script>
+<script src="kunci.js?v=20261203e"></script>
+<script src="assets/icons.js?v=20261203e"></script>
+<script src="assets/db.js?v=20261203e"></script>
+<script src="assets/penilaian.js?v=20261203e"></script>
+<script src="assets/demo.js?v=20261203e"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
@@ -575,11 +575,11 @@
   let hanyaPending = false;
 
   /* ---------- UI awal ---------- */
-  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203d" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
+  $("brandMark").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203e" alt="Logo SD Plus 2 Al-Muhajirin" width="38" height="38" style="width:38px;height:38px;object-fit:contain" draggable="false">';
   $("brandSub").textContent = C.NAMA_SEKOLAH + " · " + C.JUDUL_UJIAN + " " + C.TAHUN_AJARAN;
   $("modeChip").className = "chip " + (DB.mode === "online" ? "live" : "demo");
   $("modeChip").textContent = DB.mode === "online" ? "Online" : "Mode demo";
-  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203d" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
+  $("pinIc").innerHTML = '<img src="assets/logo-sekolah.png?v=20261203e" alt="Logo SD Plus 2 Al-Muhajirin" width="76" height="76" style="width:76px;height:76px;object-fit:contain" draggable="false">';
   $("btnKeluar").innerHTML = ico("logout") + " Keluar";
   $("btnMuat").innerHTML = ico("refresh") + " Muat ulang";
   $("btnExport").innerHTML = ico("download") + " Unduh Excel";
@@ -1882,10 +1882,212 @@
       doc.setFont("helvetica", "normal");
       if (wk.nomor) doc.text((C.LABEL_NOMOR_GURU || "NIY") + ". " + wk.nomor, kanan, y + 35.5, { align: "center" });
     } else doc.text("(.................................................)", kanan, y + 30, { align: "center" });
-    // kaki
-    doc.setFontSize(8); doc.setTextColor(...ABU);
-    doc.text("Dicetak dari Portal Ujian PAS " + C.NAMA_SEKOLAH + " pada " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), W / 2, 289, { align: "center" });
+    // halaman berikutnya: soal dan jawaban siswa per mapel (tanpa kunci)
+    rinci.forEach(({ m, mv }) => {
+      const r = (perMapel[m.id] || []).find(z => z.kelas === rb.kelas && z.absen === absen);
+      lembarJawaban(doc, mv, r, P.nilaiRekaman(r), nama, rb.kelas);
+    });
+    // kaki & nomor halaman
+    const nH = doc.getNumberOfPages();
+    for (let i = 1; i <= nH; i++) {
+      doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...ABU);
+      doc.text("Dicetak dari Portal Ujian PAS " + C.NAMA_SEKOLAH + " pada " + tanggalHariIni(), M, 289);
+      doc.text("Halaman " + i + " dari " + nH, W - M, 289, { align: "right" });
+    }
     return doc;
+  }
+
+  /* --- Lembar jawaban siswa di PDF: soal (teks, bacaan, tabel, gambar), jawaban, skor. Tanpa kunci. --- */
+  // huruf di luar WinAnsi (font PDF standar) diganti padanan sederhana
+  function teksPDF(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u2212\u2013\u2014]/g, "-").replace(/\u2265/g, ">=").replace(/\u2264/g, "<=").replace(/\u2192/g, "->").replace(/\u2260/g, "!=")
+      .replace(/\u00A0/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u02DC\u2122\u0161\u203A\u0153\u017E\u0178]/g, "");
+  }
+  // teks inline dari node HTML: pecahan <span class="fr"> menjadi "a/b"
+  function inlineTeks(node) {
+    let out = "";
+    node.childNodes.forEach(c => {
+      if (c.nodeType === 3) out += c.nodeValue.replace(/\s+/g, " ");
+      else if (c.nodeType === 1) {
+        if (c.classList.contains("fr")) {
+          const a = c.querySelector("sup"), b = c.querySelector("sub");
+          out += (/\d$/.test(out) ? " " : "") + (a ? a.textContent : "") + "/" + (b ? b.textContent : "");
+        } else if (c.tagName === "BR") out += "\n";
+        else if (c.tagName === "IMG") out += "";
+        else out += inlineTeks(c);
+      }
+    });
+    return out;
+  }
+  // HTML soal -> daftar blok: {t:"p", s, bold, kecil, tengah} | {t:"tabel", rows, head} | {t:"img", src} | {t:"bacaan", isi:[...], kunci}
+  function blokHTML(html) {
+    const root = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html").body.firstChild;
+    const hasil = [];
+    const jalan = (el, ke) => {
+      el.childNodes.forEach(c => {
+        if (c.nodeType === 3) { const s = c.nodeValue.trim(); if (s) ke.push({ t: "p", s }); return; }
+        if (c.nodeType !== 1) return;
+        const tag = c.tagName;
+        if (c.classList.contains("bacaan")) { const isi = []; jalan(c, isi); ke.push({ t: "bacaan", isi, kunci: c.textContent.replace(/\s+/g, " ").trim() }); return; }
+        if (tag === "TABLE") {
+          const rows = [...c.querySelectorAll("tr")].map(tr => [...tr.children].map(td => teksPDF(inlineTeks(td).trim())));
+          const head = c.querySelector("tr th") ? rows.shift() : null;
+          ke.push({ t: "tabel", rows, head }); return;
+        }
+        if (tag === "UL" || tag === "OL") { [...c.children].forEach((li, i) => ke.push({ t: "p", s: (tag === "OL" ? (i + 1) + ". " : "\u2022 ") + inlineTeks(li).trim(), indent: 4 })); return; }
+        if (tag === "FIGURE" || tag === "IMG") { const im = tag === "IMG" ? c : c.querySelector("img"); if (im) ke.push({ t: "img", src: im.getAttribute("src") }); return; }
+        if (tag === "P" || tag === "DIV" || /^H\d$/.test(tag)) {
+          if (c.querySelector("p,div,table,ul,ol,figure")) { jalan(c, ke); return; }
+          const s = inlineTeks(c).trim();
+          if (s) ke.push({ t: "p", s, bold: !!(c.children.length === 1 && /^(B|STRONG)$/.test(c.children[0].tagName) && c.textContent.trim() === c.children[0].textContent.trim()),
+            kecil: c.classList.contains("small") || c.classList.contains("muted"), tengah: /center/.test(c.getAttribute("style") || "") });
+          return;
+        }
+        const s = inlineTeks(c).trim(); if (s) ke.push({ t: "p", s });
+      });
+    };
+    jalan(root, hasil);
+    return hasil;
+  }
+  // gambar soal: dimuat sekali, diperkecil (maks 900 px) agar PDF ringan
+  const GAMBAR_PDF = {};
+  function siapkanGambar(src) {
+    if (GAMBAR_PDF[src]) return GAMBAR_PDF[src].p;
+    const ent = {};
+    ent.p = new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        const sk = Math.min(1, 900 / (im.naturalWidth || 900));
+        const w = Math.round((im.naturalWidth || 600) * sk), h = Math.round((im.naturalHeight || 400) * sk);
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+        Object.assign(ent, { data: cv.toDataURL("image/jpeg", 0.78), w, h }); res();
+      };
+      im.onerror = () => res();
+      im.src = src;
+    });
+    GAMBAR_PDF[src] = ent;
+    return ent.p;
+  }
+  async function siapkanGambarMapel(mapels) {
+    const srcs = new Set();
+    mapels.forEach(m => m.soal.forEach(s => {
+      const g0 = s.gambar; if (g0) srcs.add(typeof g0 === "string" ? g0 : g0.src);
+      (s.teks.match(/<img[^>]+src="([^"]+)"/g) || []).forEach(x => srcs.add(x.replace(/.*src="([^"]+)".*/, "$1")));
+      (s.opsi || []).forEach(o => { if (o && typeof o === "object" && o.gambar) srcs.add(o.gambar); });
+    }));
+    await Promise.all([...srcs].map(siapkanGambar));
+  }
+  function lembarJawaban(doc, m, r, x, nama, kelas) {
+    const W = 210, M = 16, LB = W - 2 * M, BAWAH = 280;
+    const EN = m.bahasa === "en";
+    let y = 0;
+    const halamanBaru = () => {
+      doc.addPage(); y = 16;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...ABU);
+      doc.text(teksPDF(nama + "  |  " + kelas + "  |  Lembar jawaban " + m.nama), M, 11);
+      doc.setDrawColor(220, 224, 232); doc.setLineWidth(0.2); doc.line(M, 12.8, W - M, 12.8);
+    };
+    const perlu = h => { if (y + h > BAWAH) halamanBaru(); };
+    const tulis = (s, o) => {
+      o = o || {};
+      const fs = o.fs || 10.5, lh = fs * 0.43, x0 = M + (o.indent || 0), lebar = (o.lebar || LB) - (o.indent || 0);
+      doc.setFont("helvetica", o.gaya || "normal"); doc.setFontSize(fs); doc.setTextColor(...(o.warna || TEKS));
+      const baris = doc.splitTextToSize(teksPDF(s), lebar);
+      baris.forEach(b => { perlu(lh + 0.5); doc.text(b, o.tengah ? M + LB / 2 : x0, y + lh * 0.82, o.tengah ? { align: "center" } : undefined); y += lh; });
+      y += o.jarak != null ? o.jarak : 1.6;
+    };
+    const gambar = (src, maksW, maksH) => {
+      const g0 = GAMBAR_PDF[src]; if (!g0 || !g0.data) return;
+      let w = Math.min(maksW, g0.w * 0.2646), h = w * g0.h / g0.w;
+      if (h > maksH) { h = maksH; w = h * g0.w / g0.h; }
+      perlu(h + 3);
+      doc.addImage(g0.data, "JPEG", M, y, w, h, src, "FAST");
+      doc.setDrawColor(210, 214, 224); doc.setLineWidth(0.2); doc.rect(M, y, w, h);
+      y += h + 3;
+    };
+    const blok = (bs, dalamBacaan) => bs.forEach(b => {
+      if (b.t === "p") tulis(b.s, { gaya: b.bold ? "bold" : (b.kecil ? "italic" : "normal"), fs: b.kecil ? 9 : (dalamBacaan ? 10 : 10.5), warna: b.kecil ? ABU : TEKS, tengah: b.tengah, indent: b.indent });
+      else if (b.t === "img") gambarSoal(b.src);
+      else if (b.t === "tabel") {
+        perlu(14);
+        doc.autoTable({ startY: y, margin: { left: M + 2, right: M + 2, top: 18, bottom: 17 }, head: b.head ? [b.head] : undefined, body: b.rows, theme: "grid",
+          styles: { font: "helvetica", fontSize: 9.5, textColor: TEKS, cellPadding: 1.6, lineColor: [201, 208, 219], lineWidth: 0.2 },
+          headStyles: { fillColor: [235, 238, 246], textColor: TEKS, fontStyle: "bold" }, tableWidth: "wrap",
+          didDrawPage: d => { if (d.pageNumber > 1) {} } });
+        y = doc.lastAutoTable.finalY + 3;
+      } else if (b.t === "bacaan") blok(b.isi, true);
+    });
+    halamanBaru();
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...NAVY);
+    doc.text(teksPDF("Lembar Jawaban: " + m.nama), M, y + 4); y += 8;
+    tulis("Berisi soal dan jawaban " + nama + " beserta skor tiap soal. Kunci jawaban tidak dicantumkan.", { fs: 9, gaya: "italic", warna: ABU, jarak: 4 });
+    let bacaanSblm = null, noBacaan = 0, gambarSblm = {}, noSkrg = 0;
+    // gambar yang sudah tampil di soal sebelumnya tidak diulang
+    const gambarSoal = src => {
+      if (gambarSblm[src]) { tulis("(Gambar sama dengan soal nomor " + gambarSblm[src] + ")", { fs: 9, gaya: "italic", warna: ABU }); return; }
+      gambarSblm[src] = noSkrg; gambar(src, 100, 68);
+    };
+    m.soal.forEach((s, i) => {
+      const no = i + 1, it = x.rincian.find(z => z.id === s.id) || {}, jw = ((r && r.jawaban) || {})[s.id] || {};
+      const info = INFO_TIPE(m, s.tipe);
+      noSkrg = no;
+      perlu(22);
+      // garis & judul soal
+      doc.setDrawColor(...NAVY); doc.setLineWidth(0.4); doc.line(M, y, W - M, y); y += 5;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...NAVY);
+      doc.text((EN ? "Question " : "Soal ") + no, M, y);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...ABU);
+      doc.text(teksPDF(KODE_TIPE(m, s.tipe) + ". " + info.nama), M + (EN ? 27 : 18), y);
+      const skorTeks = it.pending ? "Skor: belum dinilai" : "Skor: " + fmtA((it.auto || 0) + (it.manual || 0)) + " / " + (it.maks || 0);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...(it.pending ? ABU : TEKS));
+      doc.text(skorTeks, W - M, y, { align: "right" });
+      y += 4;
+      // isi soal; bacaan yang sama dengan soal sebelumnya tidak diulang
+      let bl = blokHTML(s.teks);
+      bl = bl.map(b => {
+        if (b.t !== "bacaan") return b;
+        if (b.kunci === bacaanSblm) return { t: "p", s: "(Bacaan sama dengan soal nomor " + noBacaan + ")", kecil: true };
+        bacaanSblm = b.kunci; noBacaan = no; return b;
+      });
+      blok(bl);
+      if (s.gambar) gambarSoal(typeof s.gambar === "string" ? s.gambar : s.gambar.src);
+      // pilihan jawaban, tanpa tanda kunci
+      if ((s.tipe === "pg" || s.tipe === "pgk") && s.opsi) {
+        const dipilih = s.tipe === "pgk" ? (Array.isArray(jw.p) ? jw.p : []) : (jw.p != null ? [jw.p] : []);
+        s.opsi.forEach((o, k) => {
+          const teks = o && typeof o === "object" ? (o.teks || "") : inlineTeks(new DOMParser().parseFromString("<div>" + String(o) + "</div>", "text/html").body.firstChild);
+          const pilih = dipilih.includes(k);
+          doc.setFontSize(10.2); doc.setFont("helvetica", pilih ? "bold" : "normal");
+          const baris = doc.splitTextToSize(teksPDF(teks), LB - 34);
+          const tg = Math.max(1, baris.length) * 4.4 + 2.4 + (o && o.gambar ? 24 : 0);
+          perlu(tg + 1.2);
+          if (pilih) { doc.setFillColor(232, 237, 250); doc.setDrawColor(...NAVY); doc.setLineWidth(0.3); doc.roundedRect(M, y, LB, tg, 1.5, 1.5, "FD"); }
+          doc.setTextColor(...TEKS); doc.setFont("helvetica", "bold"); doc.text(H[k] + ".", M + 3, y + 4.6);
+          doc.setFont("helvetica", pilih ? "bold" : "normal");
+          baris.forEach((b, j) => doc.text(b, M + 10, y + 4.6 + j * 4.4));
+          if (o && o.gambar && GAMBAR_PDF[o.gambar] && GAMBAR_PDF[o.gambar].data) {
+            const g0 = GAMBAR_PDF[o.gambar], h = 22, w = h * g0.w / g0.h;
+            doc.addImage(g0.data, "JPEG", M + 10, y + 1.2 + (teks ? baris.length * 4.4 : 0), w, h, o.gambar, "FAST");
+          }
+          if (pilih) { doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...NAVY); doc.text(EN ? "Chosen" : "Dipilih", W - M - 3, y + 4.6, { align: "right" }); }
+          y += tg + 1.2;
+        });
+        if (!dipilih.length) tulis(EN ? "(not answered)" : "(tidak dijawab)", { fs: 9.5, gaya: "italic", warna: ABU });
+        y += 1;
+      }
+      const kotak = (judul, isi) => {
+        tulis(judul, { fs: 9, gaya: "bold", warna: ABU, jarak: 0.6 });
+        const kosong = !String(isi || "").trim();
+        tulis(kosong ? (EN ? "(empty)" : "(kosong)") : isi, { fs: 10.5, gaya: kosong ? "italic" : "normal", warna: kosong ? ABU : TEKS, indent: 3, jarak: 2.2 });
+      };
+      if (s.tipe === "bs") kotak(EN ? "Student's answer" : "Jawaban siswa", jw.p === 0 ? (EN ? "True" : "Benar") : jw.p === 1 ? (EN ? "False" : "Salah") : "");
+      if (s.tipe === "pg" || s.tipe === "bs") kotak(EN ? "Reason" : "Alasan siswa", jw.a);
+      if (s.tipe === "isian" || s.tipe === "essay") kotak(EN ? "Student's answer" : "Jawaban siswa", jw.t);
+      y += 2;
+    });
   }
   function fmtA(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
   function namaFileLaporan(rb, absen) {
@@ -1908,6 +2110,7 @@
     try {
       await muatPDF();
       const [perMapel, logo] = await Promise.all([dataKelasSemuaMapel(kls), logoPDF()]);
+      await siapkanGambarMapel(B.mapel.filter(m => MAPEL_COCOK(m, rb)).map(m => VARIAN_MAPEL(m, rb.kelas)));
       const doc = pdfSiswa(rb, absen, perMapel, logo);
       unduhBlob(doc.output("blob"), namaFileLaporan(rb, absen));
       toast(ico("download") + " Laporan PDF diunduh");
@@ -1923,6 +2126,7 @@
       await muatPDF();
       await muatSkrip("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", () => window.JSZip);
       const [perMapel, logo] = await Promise.all([dataKelasSemuaMapel(kls), logoPDF()]);
+      await siapkanGambarMapel(B.mapel.filter(m => MAPEL_COCOK(m, rb)).map(m => VARIAN_MAPEL(m, rb.kelas)));
       const zip = new JSZip();
       rb.nama.forEach((n, i) => { zip.file(namaFileLaporan(rb, i + 1), pdfSiswa(rb, i + 1, perMapel, logo).output("arraybuffer")); });
       const blob = await zip.generateAsync({ type: "blob" });
